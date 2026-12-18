@@ -42,7 +42,7 @@ class SessionFreshness
     public function assertFresh(BackendUserAuthentication $user): void
     {
         if (!$this->isFresh($user)) {
-            throw new IdentityException(IdentityException::SESSION_NOT_FRESH);
+            throw new IdentityException(IdentityException::SESSION_NOT_FRESH, 3933609417);
         }
     }
 

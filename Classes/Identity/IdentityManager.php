@@ -48,7 +48,7 @@ class IdentityManager implements LoggerAwareInterface
     {
         $beUser = (int)($actor->user['uid'] ?? 0);
         if ($beUser <= 0 || $identifier === '' || $provider === '') {
-            throw new IdentityException(IdentityException::FLOW_INVALID);
+            throw new IdentityException(IdentityException::FLOW_INVALID, 3248197829);
         }
 
         $context = ['be_user' => $beUser, 'provider' => $provider, 'identifier' => $identifier];
@@ -166,6 +166,6 @@ class IdentityManager implements LoggerAwareInterface
     private function refuse(string $reason, array $context): never
     {
         $this->logger?->warning('Refused OAuth identity change: ' . $reason, $context);
-        throw new IdentityException($reason);
+        throw new IdentityException($reason, 6325534387);
     }
 }

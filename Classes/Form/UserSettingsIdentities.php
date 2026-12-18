@@ -29,6 +29,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class UserSettingsIdentities extends AbstractFormElement
 {
+    public function __construct(private readonly LanguageServiceFactory $languageServiceFactory, private readonly UriBuilder $uriBuilder) {}
     public function render(): array
     {
         $resultArray = $this->initializeResultArray();
@@ -46,7 +47,7 @@ class UserSettingsIdentities extends AbstractFormElement
 
     private function renderHtml(BackendUserAuthentication $user): string
     {
-        $languageService = GeneralUtility::makeInstance(LanguageServiceFactory::class)->createFromUserPreferences($user);
+        $languageService = $this->languageServiceFactory->createFromUserPreferences($user);
         $ll = 'LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:';
 
         $titles = [];
@@ -67,7 +68,7 @@ class UserSettingsIdentities extends AbstractFormElement
             }
             $html .= '</ul>';
         }
-        $uri = (string)GeneralUtility::makeInstance(UriBuilder::class)->buildUriFromRoute('user_oauth2_identities');
+        $uri = (string)$this->uriBuilder->buildUriFromRoute('user_oauth2_identities');
         $html .= '<a href="' . htmlspecialchars($uri) . '" class="btn btn-default">'
             . htmlspecialchars($languageService->sL($ll . 'usersettings.oauth_identities.manage'))
             . '</a></div>';

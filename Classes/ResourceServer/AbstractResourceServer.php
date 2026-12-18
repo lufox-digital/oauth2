@@ -12,8 +12,8 @@ declare(strict_types=1);
 namespace Mfc\OAuth2\ResourceServer;
 
 use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Backend\Routing\UriBuilder;
 use Symfony\Component\HttpFoundation\Cookie;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\SecurityAspect;
 use TYPO3\CMS\Core\Http\ApplicationType;

@@ -14,7 +14,6 @@ namespace Mfc\OAuth2\Upgrade;
 use Mfc\OAuth2\Domain\IdentityRepository;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
-use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Install\Attribute\UpgradeWizard;

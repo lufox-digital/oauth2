@@ -19,7 +19,6 @@ use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashInterface;
 
 class Keycloak extends AbstractResourceServer
 {
-
     private AbstractProvider $oauthProvider;
 
     private readonly array $oauthProviderConfiguration;

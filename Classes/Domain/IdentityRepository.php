@@ -62,7 +62,7 @@ class IdentityRepository
 
     public function countByUser(int $beUser): int
     {
-        return (int)$this->connection()->count('*', self::TABLE, ['be_user' => $beUser]);
+        return $this->connection()->count('*', self::TABLE, ['be_user' => $beUser]);
     }
 
     /**

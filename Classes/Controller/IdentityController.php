@@ -88,7 +88,7 @@ final class IdentityController implements LoggerAwareInterface
         $provider = $request->getParsedBody()['provider'] ?? '';
         try {
             if (!is_string($provider) || $provider === '') {
-                throw new IdentityException(IdentityException::FLOW_INVALID);
+                throw new IdentityException(IdentityException::FLOW_INVALID, 1817425375);
             }
             $url = $this->linkFlow->begin($this->getBackendUser(), $provider);
         } catch (IdentityException $exception) {
@@ -103,7 +103,7 @@ final class IdentityController implements LoggerAwareInterface
     public function callbackAction(ServerRequestInterface $request): ResponseInterface
     {
         $user = $this->getBackendUserOrNull();
-        if ($user === null) {
+        if (!$user instanceof BackendUserAuthentication) {
             // not (or no longer) logged in: there is nobody to link to
             return $this->redirect((string)$this->uriBuilder->buildUriFromRoute('login'));
         }
@@ -128,7 +128,7 @@ final class IdentityController implements LoggerAwareInterface
         $identityUid = $request->getParsedBody()['identity'] ?? null;
         try {
             if (!is_string($identityUid) && !is_int($identityUid) || (int)$identityUid <= 0) {
-                throw new IdentityException(IdentityException::FLOW_INVALID);
+                throw new IdentityException(IdentityException::FLOW_INVALID, 5165428379);
             }
             $this->sessionFreshness->assertFresh($user);
             $this->manager->unlink($user, (int)$identityUid);

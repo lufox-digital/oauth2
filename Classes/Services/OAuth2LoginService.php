@@ -268,7 +268,7 @@ class OAuth2LoginService extends AbstractAuthenticationService implements Logger
             }
             // previous user record not found, insert a new record
             $this->createUser($user);
-        } catch (UniqueConstraintViolationException $exception) {
+        } catch (UniqueConstraintViolationException) {
             // a concurrent login claimed the identifier first, the unique index decides
             $this->logger->warning('Refused to link OAuth account: identifier is already in use', ['identifier' => $this->resourceServer->getOAuthIdentifier($user)]);
             return null;

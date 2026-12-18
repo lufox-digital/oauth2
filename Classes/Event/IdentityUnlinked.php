@@ -11,11 +11,11 @@ declare(strict_types=1);
 
 namespace Mfc\OAuth2\Event;
 
-final class IdentityUnlinked
+final readonly class IdentityUnlinked
 {
     public function __construct(
-        public readonly int $beUser,
-        public readonly string $provider,
-        public readonly string $identifier,
+        public int $beUser,
+        public string $provider,
+        public string $identifier,
     ) {}
 }

@@ -37,7 +37,6 @@ class GitLab extends AbstractResourceServer
 
     private readonly int $userOption;
 
-
     private readonly string $projectName;
 
     private readonly bool $blockExternalUser;

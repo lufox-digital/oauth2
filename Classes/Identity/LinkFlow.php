@@ -77,14 +77,14 @@ class LinkFlow implements LoggerAwareInterface
             $this->logger?->warning('Rejected OAuth link callback with unknown, expired or foreign state', [
                 'be_user' => $user->user['uid'] ?? null,
             ]);
-            throw new IdentityException(IdentityException::FLOW_INVALID);
+            throw new IdentityException(IdentityException::FLOW_INVALID, 5900737760);
         }
 
         // the session must still be fresh when the identity is attached, not only when the flow started
         $this->sessionFreshness->assertFresh($user);
 
         if (isset($query['error']) || !is_string($query['code'] ?? null) || $query['code'] === '') {
-            throw new IdentityException(IdentityException::PROVIDER_FAILED);
+            throw new IdentityException(IdentityException::PROVIDER_FAILED, 6293464565);
         }
 
         $provider = (string)$pending['provider'];
@@ -95,11 +95,11 @@ class LinkFlow implements LoggerAwareInterface
             $owner = $oauthProvider->getResourceOwner($token);
         } catch (\Throwable $exception) {
             $this->logger?->error($exception->getMessage());
-            throw new IdentityException(IdentityException::PROVIDER_FAILED);
+            throw new IdentityException(IdentityException::PROVIDER_FAILED, 7748988119);
         }
 
         if (!$server->userIsActive($owner)) {
-            throw new IdentityException(IdentityException::ACCOUNT_INACTIVE);
+            throw new IdentityException(IdentityException::ACCOUNT_INACTIVE, 5140661093);
         }
 
         return ['provider' => $provider, 'server' => $server, 'owner' => $owner];
@@ -111,7 +111,7 @@ class LinkFlow implements LoggerAwareInterface
             return Registry::getResourceServerInstance($providerIdentifier, true);
         } catch (\Exception $exception) {
             $this->logger?->error($exception->getMessage());
-            throw new IdentityException(IdentityException::PROVIDER_FAILED);
+            throw new IdentityException(IdentityException::PROVIDER_FAILED, 9321102320);
         }
     }
 }

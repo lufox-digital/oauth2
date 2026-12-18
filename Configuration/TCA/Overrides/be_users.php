@@ -8,7 +8,7 @@ declare(strict_types=1);
  * For the full copyright and license information, please read the
  * LICENSE file that was distributed with this source code.
  */
-
+use Mfc\OAuth2\Form\UserSettingsIdentities;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 /*
@@ -74,7 +74,7 @@ call_user_func(function (): void {
     } else {
         $GLOBALS['TYPO3_USER_SETTINGS']['columns']['oauth2Identities'] = [
             'type' => 'user',
-            'userFunc' => \Mfc\OAuth2\Form\UserSettingsIdentities::class . '->renderLegacy',
+            'userFunc' => UserSettingsIdentities::class . '->renderLegacy',
             'label' => $ll . 'usersettings.oauth_identities',
         ];
         ExtensionManagementUtility::addFieldsToUserSettings('oauth2Identities', 'after:mfaProviders');

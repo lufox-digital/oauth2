@@ -29,8 +29,8 @@ final class IdentityException extends \RuntimeException
     public const LAST_IDENTITY = 'last_identity';
     public const WRITE_FAILED = 'write_failed';
 
-    public function __construct(public readonly string $reason, string $message = '')
+    public function __construct(public readonly string $reason, int $code = 1766000000)
     {
-        parent::__construct($message !== '' ? $message : $reason, 1766000000);
+        parent::__construct($reason, $code);
     }
 }

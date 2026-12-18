@@ -39,14 +39,14 @@ final class IdentityGuard implements LoggerAwareInterface
         self::$authorized[$dataHandler] = true;
     }
 
-    private static function isAuthorized(DataHandler $dataHandler): bool
+    private function isAuthorized(DataHandler $dataHandler): bool
     {
-        return self::$authorized !== null && isset(self::$authorized[$dataHandler]);
+        return self::$authorized instanceof \WeakMap && isset(self::$authorized[$dataHandler]);
     }
 
     public function processDatamap_beforeStart(DataHandler $dataHandler): void
     {
-        if (self::isAuthorized($dataHandler)) {
+        if ($this->isAuthorized($dataHandler)) {
             return;
         }
 
@@ -66,7 +66,7 @@ final class IdentityGuard implements LoggerAwareInterface
 
     public function processCmdmap_beforeStart(DataHandler $dataHandler): void
     {
-        if (self::isAuthorized($dataHandler)) {
+        if ($this->isAuthorized($dataHandler)) {
             return;
         }
 
