@@ -59,10 +59,11 @@ final class IdentityController implements LoggerAwareInterface
         $identities = $this->repository->findByUser((int)$user->user['uid']);
         $providers = [];
         foreach (Registry::getAvailableResourceServers() as $provider) {
-            $providers[$provider['identifier']] = $provider['title'];
+            $providers[$provider['identifier']] = $provider['displayName'];
         }
         foreach ($identities as &$identity) {
-            $identity['providerTitle'] = $providers[$identity['provider']] ?? $identity['provider'];
+            // also resolves providers that are registered but disabled
+            $identity['providerTitle'] = Registry::getDisplayName((string)$identity['provider']);
         }
         unset($identity);
 

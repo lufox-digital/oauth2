@@ -49,6 +49,16 @@ abstract class AbstractResourceServer implements ResourceServerInterface
     protected string $providerName = '';
 
     /**
+     * Generic name of this kind of provider, shown in the backend when the registration has no "displayName".
+     * Override it in implementations, e.g. "GitLab".
+     */
+    public static function getDefaultDisplayName(): string
+    {
+        $parts = explode('\\', static::class);
+        return end($parts);
+    }
+
+    /**
      * Identifier the server is registered under, e.g. "keycloak". Stored with each linked identity.
      */
     public function getProviderName(): string

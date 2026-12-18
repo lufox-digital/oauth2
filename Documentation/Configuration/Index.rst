@@ -50,6 +50,34 @@ When creating the application within GitLab, you might need the following inform
 * Scopes: ``api``, ``read_user``, ``openid``
 
 
+.. _configuration-display-name:
+
+Naming a provider in the backend
+--------------------------------
+
+The text given as second argument of ``Registry::addServer()`` is shown on the **login screen** (for example
+*Login with GitLab*). Wherever the provider is shown **inside the backend** (user settings, the page for linking
+accounts), its *display name* is used. Set it with the optional ``displayName`` option:
+
+.. code-block:: php
+
+   \Mfc\OAuth2\ResourceServer\Registry::addServer(
+       'sso',
+       'Login with SSO',
+       \Mfc\OAuth2\ResourceServer\Keycloak::class,
+       [
+           'enabled' => true,
+           'displayName' => 'Company SSO', // optional
+           'arguments' => [ /* ... */ ],
+       ]
+   );
+
+Without ``displayName`` the generic name of the implementation is used (*GitLab*, *Keycloak*). Custom resource servers
+that extend ``AbstractResourceServer`` can override the static method ``getDefaultDisplayName()``, otherwise
+the class name is used. Implementations that do not extend it fall back to the login screen text. Existing
+registrations keep working unchanged.
+
+
 .. _configuration-custom-provider:
 
 Creating your own provider

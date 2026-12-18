@@ -50,10 +50,6 @@ class UserSettingsIdentities extends AbstractFormElement
         $languageService = $this->languageServiceFactory->createFromUserPreferences($user);
         $ll = 'LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:';
 
-        $titles = [];
-        foreach (Registry::getAvailableResourceServers() as $provider) {
-            $titles[$provider['identifier']] = $provider['title'];
-        }
         $identities = GeneralUtility::makeInstance(IdentityRepository::class)->findByUser((int)$user->user['uid']);
 
         $html = '<div class="form-control-wrap">';
@@ -63,7 +59,7 @@ class UserSettingsIdentities extends AbstractFormElement
             $html .= '<ul class="list-unstyled">';
             foreach ($identities as $identity) {
                 $html .= '<li><span class="badge badge-info">'
-                    . htmlspecialchars($titles[$identity['provider']] ?? (string)$identity['provider'])
+                    . htmlspecialchars(Registry::getDisplayName((string)$identity['provider']))
                     . '</span> <code>' . htmlspecialchars((string)$identity['identifier']) . '</code></li>';
             }
             $html .= '</ul>';

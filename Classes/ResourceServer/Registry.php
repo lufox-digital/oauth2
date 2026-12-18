@@ -28,7 +28,8 @@ class Registry
      * @param string $identifier Identifier the ResourceServer is referenced by
      * @param string $title Title that is displayed on the login screen
      * @param string $className Implenting class
-     * @param array $options Array of options for the ResourceServer
+     * @param array $options Array of options for the ResourceServer. Optional "displayName": name of this provider
+     *                       in the backend (e.g. "Company SSO"). Defaults to the generic name of the implementation.
      *
      * @throws InvalidResourceServerException
      */
@@ -56,6 +57,7 @@ class Registry
             'options' => $options,
             'enabled' => $options['enabled'],
             'title' => $title,
+            'displayName' => self::resolveDisplayName($options, $className, $title, $identifier),
         ];
     }
 
@@ -103,11 +105,39 @@ class Registry
                 $available[] = [
                     'title' => $config['title'],
                     'identifier' => $identifier,
+                    'displayName' => $config['displayName'],
                 ];
             }
         }
 
         return $available;
+    }
+
+    /**
+     * Name of a registered provider for display in the backend, also for disabled ones.
+     * Unknown identifiers are shown as they are.
+     */
+    public static function getDisplayName(string $identifier): string
+    {
+        return self::$registry[$identifier]['displayName'] ?? $identifier;
+    }
+
+    /**
+     * Configured "displayName", else the generic name of the implementation, else the login title.
+     */
+    private static function resolveDisplayName(array $options, string $className, string $title, string $identifier): string
+    {
+        $configured = trim((string)($options['displayName'] ?? ''));
+        if ($configured !== '') {
+            return $configured;
+        }
+        if (method_exists($className, 'getDefaultDisplayName')) {
+            $generic = trim((string)$className::getDefaultDisplayName());
+            if ($generic !== '') {
+                return $generic;
+            }
+        }
+        return trim($title) !== '' ? $title : $identifier;
     }
 
     private static function normalizeOptionsArray(array $options, string $identifier): array

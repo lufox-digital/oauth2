@@ -59,6 +59,11 @@ class Keycloak extends AbstractResourceServer
         $this->oauthProvider = new KeycloakOAuthProvider($this->oauthProviderConfiguration);
     }
 
+    public static function getDefaultDisplayName(): string
+    {
+        return 'Keycloak';
+    }
+
     public function getOAuthProvider(string $requestToken = ''): AbstractProvider
     {
         if ($requestToken !== '') {

@@ -69,6 +69,11 @@ class GitLab extends AbstractResourceServer
         $this->oauthProvider = new GitLabOAuthProvider($this->oauthProviderConfiguration);
     }
 
+    public static function getDefaultDisplayName(): string
+    {
+        return 'GitLab';
+    }
+
     public function getOAuthProvider(string $requestToken = ''): AbstractProvider
     {
         if ($requestToken !== '') {
