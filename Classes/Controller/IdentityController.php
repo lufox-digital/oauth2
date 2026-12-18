@@ -25,6 +25,7 @@ use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
@@ -86,15 +87,18 @@ final class IdentityController implements LoggerAwareInterface
     public function startAction(ServerRequestInterface $request): ResponseInterface
     {
         $provider = $request->getParsedBody()['provider'] ?? '';
+        // the module script asks for JSON to be able to leave the backend iframe, see link-identity.js
+        $json = str_contains($request->getHeaderLine('Accept'), 'application/json');
         try {
             if (!is_string($provider) || $provider === '') {
                 throw new IdentityException(IdentityException::FLOW_INVALID, 1817425375);
             }
             $url = $this->linkFlow->begin($this->getBackendUser(), $provider);
         } catch (IdentityException $exception) {
-            return $this->redirectToList($exception);
+            $response = $this->redirectToList($exception);
+            return $json ? $this->json($response->getHeaderLine('Location'), false) : $response;
         }
-        return $this->redirect($url);
+        return $json ? $this->json($url, true) : $this->redirect($url);
     }
 
     /**
@@ -146,6 +150,12 @@ final class IdentityController implements LoggerAwareInterface
         $this->flashMessageService->getMessageQueueByIdentifier()->enqueue($message);
 
         return $this->redirect((string)$this->uriBuilder->buildUriFromRoute('user_oauth2_identities'));
+    }
+
+    private function json(string $url, bool $external): ResponseInterface
+    {
+        $response = new JsonResponse(['url' => $url, 'external' => $external]);
+        return $response->withHeader('Cache-Control', 'no-store');
     }
 
     private function redirect(string $url): ResponseInterface

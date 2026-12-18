@@ -33,7 +33,7 @@ class UserSettingsIdentities extends AbstractFormElement
     public function render(): array
     {
         $resultArray = $this->initializeResultArray();
-        $resultArray['html'] = $this->renderHtml($this->getBackendUser());
+        $resultArray['html'] = $this->wrapWithFieldsetAndLegend($this->renderHtml($this->getBackendUser()));
         return $resultArray;
     }
 

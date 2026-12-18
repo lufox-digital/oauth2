@@ -2,6 +2,7 @@
 <f:layout name="Module" />
 
 <f:section name="Content">
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@mfc/oauth2/link-identity.js'}" />
     <h1><f:translate key="LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:identities.module.title" /></h1>
     <p><f:translate key="LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:identities.intro" /></p>
 
@@ -57,7 +58,7 @@
 
     <h2><f:translate key="LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:identities.link.heading" /></h2>
     <f:for each="{providers}" as="provider">
-        <form action="{startUri}" method="post" class="d-inline">
+        <form action="{startUri}" method="post" class="d-inline" data-oauth2-link target="_top">
             <input type="hidden" name="provider" value="{provider.identifier}">
             <button type="submit" class="btn btn-primary" {f:if(condition: '!{isFresh}', then: 'disabled="disabled"')}>
                 <f:translate key="LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:identities.link.button" arguments="{0: provider.title}" />
