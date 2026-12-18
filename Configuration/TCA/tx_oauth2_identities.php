@@ -31,7 +31,6 @@ return [
         'rootLevel' => 1,
         'hideTable' => true,
         'iconfile' => 'EXT:oauth2/Resources/Public/Icons/right-to-bracket-solid.svg',
-        'searchFields' => 'identifier,provider',
     ],
     'columns' => [
         'be_user' => [
@@ -58,6 +57,7 @@ return [
             'config' => [
                 'type' => 'datetime',
                 'readOnly' => true,
+                'searchable' => false,
             ],
         ],
     ],

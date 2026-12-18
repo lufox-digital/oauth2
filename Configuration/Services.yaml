@@ -30,3 +30,16 @@ services:
       - name: event.listener
         identifier: mfcoauth2-mark-session-fresh
         event: TYPO3\CMS\Core\Authentication\Event\AfterUserLoggedInEvent
+
+  # public so the functional tests can fetch them
+  Mfc\OAuth2\Domain\IdentityRepository:
+    public: true
+
+  Mfc\OAuth2\Identity\IdentityManager:
+    public: true
+
+  Mfc\OAuth2\Identity\LinkFlow:
+    public: true
+
+  Mfc\OAuth2\Identity\SessionFreshness:
+    public: true
