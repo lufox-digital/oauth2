@@ -45,7 +45,8 @@ or to the equivalent page on your self-hosted GitLab server.
 
 When creating the application within GitLab, you might need the following information:
 
-* Redirect URI: ``<your-domain-here>/typo3/index.php``
+* Redirect URI: ``<your-domain-here>/typo3/index.php``, plus ``<your-domain-here>/typo3/oauth2/identity/callback``
+  if users shall link their accounts themselves (:ref:`identities-redirect-uri`)
 * Scopes: ``api``, ``read_user``, ``openid``
 
 
@@ -107,14 +108,15 @@ existing accounts. Now:
 
 * A user is only logged in if the backend user is linked to exactly the OAuth account that signed in.
 * Existing backend users are only linked by username or e-mail address if the extension setting
-  ``linkExistingUsers`` is enabled (disabled by default). Enable it only if your provider guarantees that users
-  can neither choose nor change their username and e-mail address.
+  ``linkExistingUsers`` is enabled (disabled by default). **This setting is deprecated**, see
+  :ref:`identities-deprecation`: let users link their accounts themselves instead (:ref:`identities-linking`).
 * A backend user that is already linked to another OAuth account is never linked again.
 * Empty usernames and e-mail addresses never match an existing user.
 * Refused logins are logged as warnings.
 
-Users that were linked before the update are not affected. Check ``be_users.oauth_identifier`` for accounts that
-existed before OAuth was enabled: any value there means the account was linked by username or e-mail address.
+Users that were linked before the update are not affected. Check ``be_users.oauth_identifier`` (before running the
+upgrade wizard, see :ref:`identities-update`) or the table ``tx_oauth2_identities`` for accounts that existed before
+OAuth was enabled: an identity there means the account was linked by username or e-mail address.
 
 **Keycloak: administrators require an** ``isAdmin`` **callable**
 
