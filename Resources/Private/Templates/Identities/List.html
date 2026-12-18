@@ -27,7 +27,12 @@
                     <tbody>
                         <f:for each="{identities}" as="identity">
                             <tr>
-                                <td>{identity.providerTitle}</td>
+                                <td>
+                                    {identity.providerTitle}
+                                    <f:if condition="{identity.uid} == {currentIdentity}">
+                                        <span class="badge badge-info"><f:translate key="LLL:EXT:oauth2/Resources/Private/Language/locallang.xlf:identities.current" /></span>
+                                    </f:if>
+                                </td>
                                 <td><code>{identity.identifier}</code></td>
                                 <td>
                                     <f:if condition="{identity.last_login}">

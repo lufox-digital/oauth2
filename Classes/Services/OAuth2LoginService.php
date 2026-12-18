@@ -17,6 +17,7 @@ use League\OAuth2\Client\Token\AccessToken;
 use Mfc\OAuth2\Domain\IdentityRepository;
 use Mfc\OAuth2\Event\UserLoginAttempted;
 use Mfc\OAuth2\Event\UserProfileUpdated;
+use Mfc\OAuth2\Identity\LoginIdentityTracker;
 use Mfc\OAuth2\ResourceServer\AbstractResourceServer;
 use Mfc\OAuth2\ResourceServer\Registry;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -59,6 +60,7 @@ class OAuth2LoginService extends AbstractAuthenticationService implements Logger
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly PasswordHashFactory $passwordHashFactory,
         private readonly IdentityRepository $identityRepository,
+        private readonly LoginIdentityTracker $loginIdentityTracker,
     ) {
         $this->extensionConfig = $extensionConfiguration->get('oauth2');
     }
@@ -127,6 +129,7 @@ class OAuth2LoginService extends AbstractAuthenticationService implements Logger
                     $event = $this->eventDispatcher->dispatch(new UserLoginAttempted($resourceOwner, $userRecord));
                     if (!$event->isDenied()) {
                         $this->identityRepository->touchLastLogin((int)$identity['uid']);
+                        $this->loginIdentityTracker->remember((int)$userRecord['uid'], (int)$identity['uid']);
                         $result = 200;
                     }
                 }

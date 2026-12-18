@@ -45,6 +45,9 @@
             <trans-unit id="identities.none">
                 <source>No OAuth2 account is linked to your user.</source>
             </trans-unit>
+            <trans-unit id="identities.current">
+                <source>used for this login</source>
+            </trans-unit>
             <trans-unit id="identities.never">
                 <source>never</source>
             </trans-unit>

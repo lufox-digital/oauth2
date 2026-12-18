@@ -14,6 +14,7 @@ namespace Mfc\OAuth2\Controller;
 use Mfc\OAuth2\Domain\IdentityRepository;
 use Mfc\OAuth2\Identity\IdentityException;
 use Mfc\OAuth2\Identity\IdentityManager;
+use Mfc\OAuth2\Identity\IdentitySessions;
 use Mfc\OAuth2\Identity\LinkFlow;
 use Mfc\OAuth2\Identity\SessionFreshness;
 use Mfc\OAuth2\ResourceServer\Registry;
@@ -49,6 +50,7 @@ final class IdentityController implements LoggerAwareInterface
         private readonly IdentityManager $manager,
         private readonly LinkFlow $linkFlow,
         private readonly SessionFreshness $sessionFreshness,
+        private readonly IdentitySessions $identitySessions,
         private readonly FlashMessageService $flashMessageService,
         private readonly LanguageServiceFactory $languageServiceFactory,
     ) {}
@@ -71,6 +73,7 @@ final class IdentityController implements LoggerAwareInterface
         $moduleTemplate->setTitle($this->translate('identities.module.title'));
         $moduleTemplate->assignMultiple([
             'identities' => $identities,
+            'currentIdentity' => $this->identitySessions->identityOf($user),
             'providers' => array_map(
                 static fn(string $identifier, string $title): array => ['identifier' => $identifier, 'title' => $title],
                 array_keys($providers),

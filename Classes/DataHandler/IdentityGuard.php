@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Mfc\OAuth2\DataHandler;
 
 use Mfc\OAuth2\Domain\IdentityRepository;
+use Mfc\OAuth2\Identity\IdentitySessions;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
@@ -27,6 +28,8 @@ use TYPO3\CMS\Core\DataHandling\DataHandler;
 final class IdentityGuard implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
+
+    public function __construct(private readonly IdentitySessions $identitySessions) {}
 
     /**
      * @var \WeakMap<DataHandler, true>|null
@@ -95,6 +98,14 @@ final class IdentityGuard implements LoggerAwareInterface
             'identifier' => $recordToDelete['identifier'] ?? null,
             'actor' => $dataHandler->BE_USER->user['uid'] ?? null,
         ]);
+
+        // a removed identity must not keep working through sessions it has created. Applies to unlinking
+        // by the user, to deletion by an admin and to deleting the user alike. Who removes their own identity
+        // keeps the session they are acting in.
+        $beUser = (int)($recordToDelete['be_user'] ?? 0);
+        $actor = $dataHandler->BE_USER;
+        $keep = (int)($actor->user['uid'] ?? 0) === $beUser ? $actor->getSession()->getIdentifier() : null;
+        $this->identitySessions->revoke($beUser, (int)$id, $keep);
     }
 
     /**

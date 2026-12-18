@@ -43,3 +43,9 @@ services:
 
   Mfc\OAuth2\Identity\SessionFreshness:
     public: true
+
+  Mfc\OAuth2\Identity\IdentitySessions:
+    public: true
+
+  Mfc\OAuth2\Identity\LoginIdentityTracker:
+    public: true

@@ -13,6 +13,7 @@ namespace Mfc\OAuth2\Tests\Functional\Services;
 
 use Mfc\OAuth2\Domain\IdentityRepository;
 use Mfc\OAuth2\Exceptions\NotRegisteredException;
+use Mfc\OAuth2\Identity\LoginIdentityTracker;
 use Mfc\OAuth2\ResourceServer\Registry;
 use Mfc\OAuth2\Services\OAuth2LoginService;
 use Mfc\OAuth2\Tests\Functional\Fixtures\StubbedKeycloak;
@@ -101,7 +102,8 @@ final class OAuth2LoginServiceTest extends FunctionalTestCase
             $this->get(ConnectionPool::class),
             $this->get(EventDispatcherInterface::class),
             $this->get(PasswordHashFactory::class),
-            $this->get(IdentityRepository::class)
+            $this->get(IdentityRepository::class),
+            $this->get(LoginIdentityTracker::class)
         );
         $service->setLogger(new NullLogger());
         $service->initAuth(

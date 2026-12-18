@@ -15,6 +15,7 @@ use League\OAuth2\Client\Provider\GenericResourceOwner;
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use League\OAuth2\Client\Token\AccessToken;
 use Mfc\OAuth2\Domain\IdentityRepository;
+use Mfc\OAuth2\Identity\LoginIdentityTracker;
 use Mfc\OAuth2\ResourceServer\GitLab;
 use Mfc\OAuth2\Services\OAuth2LoginService;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,10 +33,13 @@ final class OAuth2LoginServiceTest extends UnitTestCase
 
     private IdentityRepository $repository;
 
+    private LoginIdentityTracker $tracker;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->repository = $this->createMock(IdentityRepository::class);
+        $this->tracker = new LoginIdentityTracker();
         $this->resourceServer = $this->createMock(GitLab::class);
         $this->resourceServer->method('getOAuthIdentifier')
             ->willReturnCallback(static fn(ResourceOwnerInterface $user): string => 'gitlab|' . $user->getId());
@@ -55,7 +59,8 @@ final class OAuth2LoginServiceTest extends UnitTestCase
             $this->createMock(ConnectionPool::class),
             $dispatcher,
             $this->createMock(PasswordHashFactory::class),
-            $this->repository
+            $this->repository,
+            $this->tracker
         ) extends OAuth2LoginService {
             public array $created = [];
             public array $updated = [];
@@ -148,7 +153,10 @@ final class OAuth2LoginServiceTest extends UnitTestCase
 
         // eve is linked to user 2 only
         self::assertSame(100, $service->authUser(['uid' => 1]));
+        self::assertNull($this->tracker->consume(1));
         self::assertSame(200, $service->authUser(['uid' => 2]));
+        // the login remembers which identity it used
+        self::assertSame(7, $this->tracker->consume(2));
     }
 
     #[Test]

@@ -115,6 +115,32 @@ The **last remaining** account cannot be unlinked, because users created through
 would lock themselves out. Linking and unlinking are separate steps by design; there is no "move".
 
 
+.. _identities-sessions:
+
+Sessions and removed identities
+-------------------------------
+
+At login the extension records **which identity** authenticated the backend session, in the server-side session
+record (the browser cannot change it). The page for managing accounts marks the identity that was used for the
+current login. Logins with a password have no identity.
+
+When an identity is removed, the sessions that were created with it **end**. This applies to
+
+* unlinking by the user,
+* deleting the identity as administrator, and
+* deleting the backend user.
+
+This matters if an account at the provider was compromised: unlinking or deleting the identity also logs out whoever
+is still signed in through it. Sessions of the user's other identities and password logins stay. Sessions of which the
+origin is unknown, because they were created before the extension recorded it, are ended as well. The session in
+which a user removes **their own** identity is kept, so the user is not logged out in the middle of the action.
+
+.. note::
+
+   The recorded identity is for display, audit and revoking only. Whether an identity is valid is always decided by
+   the table ``tx_oauth2_identities``, never by the session.
+
+
 .. _identities-migration:
 
 Switching to another identity provider
@@ -226,6 +252,7 @@ Security considerations
   provider cannot carry one.
 * **No linking by username or e-mail address.** See :ref:`identities-deprecation`.
 * **Recently logged in.** Linking and unlinking require a session created by a login within the configured time.
+* **Removing an identity ends its sessions.** See :ref:`identities-sessions`.
 * **Last identity** cannot be removed by the user, a limit of identities per user applies.
 * **Nothing is moved.** Linking an account that belongs to anybody else is refused, so an account cannot be taken
   over by "stealing" its identity.
@@ -258,7 +285,8 @@ Changes that may affect your code
 * The user record passed to ``UserProfileUpdated`` and ``UserLoginAttempted`` has no up-to-date ``oauth_identifier``
   any more. Listeners that need the identifier can ask the resource server with
   ``getOAuthIdentifier($event->resourceOwner)``.
-* ``OAuth2LoginService`` gets the ``IdentityRepository`` as additional last constructor argument.
+* ``OAuth2LoginService`` gets the ``IdentityRepository`` and the ``LoginIdentityTracker`` as additional constructor
+  arguments.
 * ``ResourceServerInterface::getAuthorizationUrl()`` may return ``null`` as nonce cookie (link mode).
 * ``Registry::getResourceServerInstance()`` has an optional second argument ``$linkMode``.
 * ``AbstractResourceServer`` has a public ``getProviderName()``. Subclasses must not declare their own private
