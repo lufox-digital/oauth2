@@ -24,6 +24,7 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -363,5 +364,27 @@ final class IdentityManagerTest extends FunctionalTestCase
         ], [], $user);
         $other->process_datamap();
         self::assertNull($this->repository()->findByIdentifier('keycloak|self-made'));
+    }
+
+    #[Test]
+    public function copyingAUserNeverDuplicatesOrStealsItsIdentities(): void
+    {
+        $victim = $this->createUser('victim');
+        $this->repository()->insertForNewUser($victim, 'keycloak', 'keycloak|victim');
+        $this->get(ConnectionPool::class)->getConnectionForTable('be_users')->update('be_users', ['oauth_identities' => 1], ['uid' => $victim]);
+        $admin = $this->actingAs($this->createUser('root', true));
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($admin);
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], ['be_users' => [$victim => ['copy' => 0]]], $admin);
+        try {
+            $dataHandler->process_cmdmap();
+        } catch (\Throwable) {
+            // a refused copy is fine, a copy that carries over the identity is not
+        }
+
+        self::assertSame(['keycloak|victim'], $this->identifiersOf($victim));
+        $rows = $this->get(ConnectionPool::class)->getConnectionForTable('tx_oauth2_identities')->select(['uid'], 'tx_oauth2_identities')->fetchAllAssociative();
+        self::assertCount(1, $rows);
     }
 }
