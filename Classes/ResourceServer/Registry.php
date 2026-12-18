@@ -52,6 +52,7 @@ class Registry
         self::$registry[$identifier] = [
             'className' => $className,
             'instance' => null,
+            'linkInstance' => null,
             'options' => $options,
             'enabled' => $options['enabled'],
             'title' => $title,
@@ -61,7 +62,7 @@ class Registry
     /**
      * Gets an instance of $identifier from registry
      */
-    public static function getResourceServerInstance(string $identifier): AbstractResourceServer
+    public static function getResourceServerInstance(string $identifier, bool $linkMode = false): AbstractResourceServer
     {
         if (!array_key_exists($identifier, self::$registry)) {
             $message = sprintf('"%s" has not been registered as a ResourceServer', $identifier);
@@ -74,12 +75,15 @@ class Registry
             throw new NotRegisteredException($message, 1795527060);
         }
 
-        $entry['instance'] ??= GeneralUtility::makeInstance(
-            $entry['className'],
-            $entry['options']['arguments']
-        );
+        // link mode needs its own instance, it talks to the provider with a different redirect URI
+        $key = $linkMode ? 'linkInstance' : 'instance';
+        $arguments = $entry['options']['arguments'];
+        if ($linkMode) {
+            $arguments['linkMode'] = true;
+        }
+        $entry[$key] ??= GeneralUtility::makeInstance($entry['className'], $arguments);
 
-        return $entry['instance'];
+        return $entry[$key];
     }
 
     /**

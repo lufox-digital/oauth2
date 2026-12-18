@@ -37,7 +37,6 @@ class GitLab extends AbstractResourceServer
 
     private readonly int $userOption;
 
-    private readonly string $providerName;
 
     private readonly string $projectName;
 
@@ -60,6 +59,7 @@ class GitLab extends AbstractResourceServer
         $this->userOption = (int)$arguments['gitlabUserOption'];
         $this->blockExternalUser = (bool)$arguments['blockExternalUser'];
 
+        $this->linkMode = (bool)($arguments['linkMode'] ?? false);
         [$redirectUri] = $this->getRedirectUri($this->providerName);
         $this->oauthProviderConfiguration = [
             'clientId' => $arguments['appId'],
