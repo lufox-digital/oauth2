@@ -6,6 +6,21 @@
             <trans-unit id="columnLabel.oauth_identifier">
                 <source>Identifier oAuth2 provider</source>
             </trans-unit>
+            <trans-unit id="columnLabel.oauth_identities">
+                <source>Linked OAuth2 identities</source>
+            </trans-unit>
+            <trans-unit id="table.identities">
+                <source>OAuth2 identity</source>
+            </trans-unit>
+            <trans-unit id="identities.provider">
+                <source>Provider</source>
+            </trans-unit>
+            <trans-unit id="identities.identifier">
+                <source>Identifier</source>
+            </trans-unit>
+            <trans-unit id="identities.last_login">
+                <source>Last login</source>
+            </trans-unit>
             <trans-unit id="columnLabel.gitlabGroup">
                 <source>Gitlab Usergroup Mapping</source>
             </trans-unit>
