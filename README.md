@@ -22,7 +22,19 @@ This extension provides OAuth 2.0 authentication for TYPO3 installations.
 
 ### 1) Installation
 
-The only way to install this extension is by using [Composer][1]. In your Composer based TYPO3 project root, just run `composer require mfc/oauth2`.
+The only way to install this extension is by using [Composer][1].
+
+The extension sends HTTP requests to the identity provider but does not choose the HTTP client. Your project has to require
+the [HTTPlug](https://docs.php-http.org/) adapter that **matches the Guzzle version installed with TYPO3**:
+
+| TYPO3 | Guzzle in TYPO3 | Command in your project root |
+|-------|-----------------|------------------------------|
+| 13.4 | 7 | `composer require mfc/oauth2 php-http/guzzle7-adapter` |
+| 14.x | 7 | `composer require mfc/oauth2 php-http/guzzle7-adapter` |
+| 14.x | 8 | `composer require mfc/oauth2 php-http/guzzle8-adapter` |
+
+TYPO3 14 allows both Guzzle 7 and 8. Check which one your project uses with `composer show guzzlehttp/guzzle`. A project
+that has Guzzle 7 installed cannot use the Guzzle 8 adapter, and the other way round, Composer will refuse to install it.
 
 ### 2) Configure the extension
 
