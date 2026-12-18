@@ -342,9 +342,10 @@ final class IdentityManagerTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function nonAdminCannotWriteIdentitiesDirectlyEvenWithTableAccess(): void
+    public function onlyTheAuthorizedDataHandlerInstanceMayWriteIdentities(): void
     {
-        $uid = $this->createUser('alice');
+        // an admin, so only the guard (not adminOnly) stands in the way
+        $uid = $this->createUser('alice', true);
         $user = $this->actingAs($uid);
         // authorizing is only possible for code, a plain DataHandler instance is not authorized
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
